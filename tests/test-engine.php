@@ -75,8 +75,8 @@ class Test_PVSA_Engine extends WP_UnitTestCase {
 		$checks = $this->engine->get_checks();
 
 		$this->assertIsArray( $checks );
-		$this->assertCount( 60, $checks, 'Expected exactly 60 built-in probes.' );
-		foreach ( array( 'db_connection', 'php_version', 'php_hardening', 'backup_recency', 'ssl_cert_expiry', 'email_dns', 'expired_transients', 'php_execution_limits', 'db_index_health', 'postmeta_orphans', 'debug_log_not_public', 'heavy_autoloaded_options', 'revision_and_trash_bloat', 'cron_loopback_health', 'opcache_status', 'maintenance_mode_stuck', 'development_mode_off', 'env_type_production', 'db_prefix_customized', 'uploads_php_execution', 'password_hashes_modern', 'modern_image_formats' ) as $id ) {
+		$this->assertCount( 62, $checks, 'Expected exactly 62 built-in probes.' );
+		foreach ( array( 'db_connection', 'php_version', 'php_hardening', 'backup_recency', 'ssl_cert_expiry', 'email_dns', 'expired_transients', 'php_execution_limits', 'db_index_health', 'postmeta_orphans', 'debug_log_not_public', 'heavy_autoloaded_options', 'revision_and_trash_bloat', 'cron_loopback_health', 'opcache_status', 'maintenance_mode_stuck', 'development_mode_off', 'env_type_production', 'db_prefix_customized', 'uploads_php_execution', 'password_hashes_modern', 'modern_image_formats', 'core_auto_updates_enabled', 'imagick_ghostscript_policy' ) as $id ) {
 			$this->assertArrayHasKey( $id, $checks, "Missing built-in check: {$id}" );
 		}
 	}
@@ -828,10 +828,10 @@ class Test_PVSA_Engine extends WP_UnitTestCase {
 	public function test_wordpress_71_compatibility_pass() {
 		global $wp_version;
 		$orig_version = $wp_version;
-		$wp_version   = '7.1';
+		$wp_version   = '7.1.5';
 
 		$result = $this->engine->check_core_update_available();
-		$this->assertContains( $result['status'], array( 'pass', 'warn' ) );
+		$this->assertContains( $result['status'], array( 'pass', 'warn' ), $result['detail'] );
 		$this->assertNotEmpty( $result['detail'] );
 
 		$wp_version = $orig_version;
@@ -1030,5 +1030,142 @@ class Test_PVSA_Engine extends WP_UnitTestCase {
 
 		$result = $this->engine->check_orphaned_tables();
 		$this->assertContains( $result['status'], array( 'pass', 'warn' ), $result['detail'] );
+	}
+
+	public function test_core_update_fails_on_unpatched_point_release_offline() {
+		delete_site_transient( 'update_core' );
+		$cb = static function () {
+			return '7.1.4';
+		};
+		add_filter( 'pvsa_current_wp_version', $cb );
+
+		$result = $this->engine->check_core_update_available();
+		remove_filter( 'pvsa_current_wp_version', $cb );
+
+		$this->assertSame( 'fail', $result['status'], $result['detail'] );
+		$this->assertStringContainsString( '7.1.5', $result['detail'] );
+	}
+
+	public function test_core_update_warns_on_previous_maintained_branch_offline() {
+		delete_site_transient( 'update_core' );
+		$cb = static function () {
+			return '7.0.9';
+		};
+		add_filter( 'pvsa_current_wp_version', $cb );
+
+		$result = $this->engine->check_core_update_available();
+		remove_filter( 'pvsa_current_wp_version', $cb );
+
+		$this->assertSame( 'warn', $result['status'], $result['detail'] );
+		$this->assertStringContainsString( '7.1.5', $result['detail'] );
+	}
+
+	public function test_core_update_fails_on_legacy_branch_offline() {
+		delete_site_transient( 'update_core' );
+		$cb = static function () {
+			return '6.0';
+		};
+		add_filter( 'pvsa_current_wp_version', $cb );
+
+		$result = $this->engine->check_core_update_available();
+		remove_filter( 'pvsa_current_wp_version', $cb );
+
+		$this->assertSame( 'fail', $result['status'], $result['detail'] );
+		$this->assertStringContainsString( '7.1.5', $result['detail'] );
+	}
+
+	public function test_core_update_passes_on_latest_and_prerelease_offline() {
+		delete_site_transient( 'update_core' );
+
+		$cb_latest = static function () {
+			return '7.1.5';
+		};
+		add_filter( 'pvsa_current_wp_version', $cb_latest );
+		$result_latest = $this->engine->check_core_update_available();
+		remove_filter( 'pvsa_current_wp_version', $cb_latest );
+		$this->assertSame( 'pass', $result_latest['status'], $result_latest['detail'] );
+
+		$cb_rc = static function () {
+			return '7.2-RC1';
+		};
+		add_filter( 'pvsa_current_wp_version', $cb_rc );
+		$result_rc = $this->engine->check_core_update_available();
+		remove_filter( 'pvsa_current_wp_version', $cb_rc );
+		$this->assertSame( 'pass', $result_rc['status'], $result_rc['detail'] );
+	}
+
+	public function test_core_auto_updates_enabled_pass_and_warn() {
+		$pass_disabled = '__return_false';
+		$pass_core     = static function () {
+			return 'minor';
+		};
+		add_filter( 'pvsa_automatic_updater_disabled', $pass_disabled );
+		add_filter( 'pvsa_wp_auto_update_core', $pass_core );
+		$pass = $this->engine->check_core_auto_updates_enabled();
+		remove_filter( 'pvsa_automatic_updater_disabled', $pass_disabled );
+		remove_filter( 'pvsa_wp_auto_update_core', $pass_core );
+		$this->assertSame( 'pass', $pass['status'], $pass['detail'] );
+
+		add_filter( 'pvsa_automatic_updater_disabled', '__return_true' );
+		$warn = $this->engine->check_core_auto_updates_enabled();
+		remove_filter( 'pvsa_automatic_updater_disabled', '__return_true' );
+		$this->assertSame( 'warn', $warn['status'], $warn['detail'] );
+	}
+
+	public function test_imagick_ghostscript_policy_pass_and_warn() {
+		$safe_cb = static function () {
+			return array( 'JPEG', 'PNG', 'WEBP', 'AVIF' );
+		};
+		add_filter( 'pvsa_imagick_formats', $safe_cb );
+		$pass = $this->engine->check_imagick_ghostscript_policy();
+		remove_filter( 'pvsa_imagick_formats', $safe_cb );
+		$this->assertSame( 'pass', $pass['status'], $pass['detail'] );
+
+		$risky_cb = static function () {
+			return array( 'JPEG', 'PNG', 'PDF', 'EPS', 'PS' );
+		};
+		add_filter( 'pvsa_imagick_formats', $risky_cb );
+		$warn = $this->engine->check_imagick_ghostscript_policy();
+		remove_filter( 'pvsa_imagick_formats', $risky_cb );
+		$this->assertSame( 'warn', $warn['status'], $warn['detail'] );
+		$this->assertStringContainsString( 'PDF', $warn['detail'] );
+	}
+
+	public function test_abilities_class_executes_health_and_audit() {
+		$abilities = new PVSA_Abilities( $this->engine );
+
+		wp_set_current_user( 0 );
+		$this->assertFalse( $abilities->check_permission() );
+
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $admin );
+		$this->assertTrue( $abilities->check_permission() );
+
+		$only_cb = static function () {
+			return array(
+				'sample' => array(
+					'label'    => 'Sample',
+					'group'    => 'Testing',
+					'tier'     => 1,
+					'callback' => static function () {
+						return array(
+							'status' => 'fail',
+							'detail' => 'forced fail',
+						);
+					},
+				),
+			);
+		};
+		add_filter( 'pvsa_registered_checks', $only_cb );
+		$health = $abilities->execute_get_health();
+		$audit  = $abilities->execute_run_audit();
+		remove_filter( 'pvsa_registered_checks', $only_cb );
+		wp_set_current_user( 0 );
+
+		$this->assertFalse( $health['ok'] );
+		$this->assertSame( 'fail', $health['verdict'] );
+		$this->assertSame( 1, $health['fail_count'] );
+		$this->assertCount( 1, $health['failing'] );
+		$this->assertSame( 'fail', $audit['verdict'] );
 	}
 }

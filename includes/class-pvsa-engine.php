@@ -195,67 +195,67 @@ class PVSA_Engine {
 		}
 
 		$core = array(
-			'db_connection'            => array(
+			'db_connection'              => array(
 				'label'    => __( 'Database connection', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Availability', 'pressvitals-site-auditor' ),
 				'tier'     => 1,
 				'callback' => array( $this, 'check_db_connection' ),
 			),
-			'https_home'               => array(
+			'https_home'                 => array(
 				'label'    => __( 'Homepage over HTTPS', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Availability', 'pressvitals-site-auditor' ),
 				'tier'     => 1,
 				'callback' => array( $this, 'check_https_home' ),
 			),
-			'debug_display_off'        => array(
+			'debug_display_off'          => array(
 				'label'    => __( 'Error display off in production', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 2,
 				'callback' => array( $this, 'check_debug_display_off' ),
 			),
-			'error_log_size'           => array(
+			'error_log_size'             => array(
 				'label'    => __( 'Error log size', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Errors', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_error_log_size' ),
 			),
-			'php_fatal_errors_recent'  => array(
+			'php_fatal_errors_recent'    => array(
 				'label'    => __( 'Recent PHP fatal errors', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Errors', 'pressvitals-site-auditor' ),
 				'tier'     => 2,
 				'callback' => array( $this, 'check_php_fatal_errors_recent' ),
 			),
-			'autoloaded_options_size'  => array(
+			'autoloaded_options_size'    => array(
 				'label'    => __( 'Autoloaded options size', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Database', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_autoloaded_options_size' ),
 			),
-			'disk_free'                => array(
+			'disk_free'                  => array(
 				'label'    => __( 'Free disk space', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Files', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_disk_free' ),
 			),
-			'uploads_writable'         => array(
+			'uploads_writable'           => array(
 				'label'    => __( 'Uploads directory writable', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Files', 'pressvitals-site-auditor' ),
 				'tier'     => 2,
 				'callback' => array( $this, 'check_uploads_writable' ),
 			),
-			'memory_limit'             => array(
+			'memory_limit'               => array(
 				'label'    => __( 'PHP memory limit', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Performance', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_memory_limit' ),
 			),
-			'object_cache'             => array(
+			'object_cache'               => array(
 				'label'    => __( 'Persistent object cache', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Performance', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_object_cache' ),
 			),
-			'php_version'              => array(
+			'php_version'                => array(
 				'label'    => __( 'Supported PHP version', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Environment', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
@@ -265,299 +265,311 @@ class PVSA_Engine {
 			// --- Deep-audit probes that WordPress core's Site Health does NOT
 			// perform (security posture, deliverability, TLS expiry, backups,
 			// secret/file leaks, DB bloat). These are the auditor's signature. ---
-			'env_file_exposed'         => array(
+			'env_file_exposed'           => array(
 				'label'    => __( '.env file not web-accessible', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 1,
 				'callback' => array( $this, 'check_env_file_exposed' ),
 			),
-			'stray_files'              => array(
+			'stray_files'                => array(
 				'label'    => __( 'No stray backup/diagnostic files in web root', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 2,
 				'callback' => array( $this, 'check_stray_files' ),
 			),
-			'ssl_cert_expiry'          => array(
+			'ssl_cert_expiry'            => array(
 				'label'    => __( 'TLS certificate expiry', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 1,
 				'callback' => array( $this, 'check_ssl_cert_expiry' ),
 			),
-			'security_headers'         => array(
+			'security_headers'           => array(
 				'label'    => __( 'Baseline security headers', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_security_headers' ),
 			),
-			'php_hardening'            => array(
+			'php_hardening'              => array(
 				'label'    => __( 'PHP runtime hardening', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_php_hardening' ),
 			),
-			'https_forced'             => array(
+			'https_forced'               => array(
 				'label'    => __( 'HTTPS is forced', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 2,
 				'callback' => array( $this, 'check_https_forced' ),
 			),
-			'xmlrpc_status'            => array(
+			'xmlrpc_status'              => array(
 				'label'    => __( 'XML-RPC exposure', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_xmlrpc_status' ),
 			),
-			'admin_username'           => array(
+			'admin_username'             => array(
 				'label'    => __( 'No default "admin" username', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_admin_username' ),
 			),
-			'db_overhead'              => array(
+			'db_overhead'                => array(
 				'label'    => __( 'Database bloat', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Database', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_db_overhead' ),
 			),
-			'backup_recency'           => array(
+			'backup_recency'             => array(
 				'label'    => __( 'Recent backup', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Files', 'pressvitals-site-auditor' ),
 				'tier'     => 2,
 				'callback' => array( $this, 'check_backup_recency' ),
 			),
-			'email_dns'                => array(
+			'email_dns'                  => array(
 				'label'    => __( 'Email DNS (SPF + DMARC)', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Email', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_email_dns' ),
 			),
-			'homepage_indexable'       => array(
+			'homepage_indexable'         => array(
 				'label'    => __( 'Homepage is indexable', 'pressvitals-site-auditor' ),
 				'group'    => __( 'SEO', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_homepage_indexable' ),
 			),
-			'https_mixed_content'      => array(
+			'https_mixed_content'        => array(
 				'label'    => __( 'HTTPS Mixed Content', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_https_mixed_content' ),
 			),
-			'rest_api_reachable'       => array(
+			'rest_api_reachable'         => array(
 				'label'    => __( 'REST API availability', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Environment', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_rest_api_reachable' ),
 			),
-			'env_file_on_disk'         => array(
+			'env_file_on_disk'           => array(
 				'label'    => __( '.env file not present/exposed on disk', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 1,
 				'callback' => array( $this, 'check_env_file_on_disk' ),
 			),
-			'wp_config_permissions'    => array(
+			'wp_config_permissions'      => array(
 				'label'    => __( 'wp-config.php permissions', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 1,
 				'callback' => array( $this, 'check_wp_config_permissions' ),
 			),
-			'core_tables_present'      => array(
+			'core_tables_present'        => array(
 				'label'    => __( 'Core database tables present', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Database', 'pressvitals-site-auditor' ),
 				'tier'     => 1,
 				'callback' => array( $this, 'check_core_tables_present' ),
 			),
-			'orphaned_tables'          => array(
+			'orphaned_tables'            => array(
 				'label'    => __( 'Non-core database tables', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Database', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_orphaned_tables' ),
 			),
-			'core_update_available'    => array(
+			'core_update_available'      => array(
 				'label'    => __( 'WordPress core up to date', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Environment', 'pressvitals-site-auditor' ),
 				'tier'     => 2,
 				'callback' => array( $this, 'check_core_update_available' ),
 			),
-			'plugin_updates_pending'   => array(
+			'plugin_updates_pending'     => array(
 				'label'    => __( 'Plugin updates', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Environment', 'pressvitals-site-auditor' ),
 				'tier'     => 2,
 				'callback' => array( $this, 'check_plugin_updates_pending' ),
 			),
-			'user_enumeration'         => array(
+			'user_enumeration'           => array(
 				'label'    => __( 'User enumeration not exposed', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_user_enumeration_blocked' ),
 			),
-			'secret_keys_defined'      => array(
+			'secret_keys_defined'        => array(
 				'label'    => __( 'Secret keys defined', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 2,
 				'callback' => array( $this, 'check_secret_keys_defined' ),
 			),
-			'file_editing_disabled'    => array(
+			'file_editing_disabled'      => array(
 				'label'    => __( 'File editing disabled', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_file_editing_disabled' ),
 			),
-			'directory_listing_off'    => array(
+			'directory_listing_off'      => array(
 				'label'    => __( 'Directory listing disabled', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_directory_listing_off' ),
 			),
-			'force_ssl_admin'          => array(
+			'force_ssl_admin'            => array(
 				'label'    => __( 'Force SSL for Admin', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_force_ssl_admin' ),
 			),
-			'table_storage_engine'     => array(
+			'table_storage_engine'       => array(
 				'label'    => __( 'Database storage engine', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Database', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_table_storage_engine' ),
 			),
-			'table_collation'          => array(
+			'table_collation'            => array(
 				'label'    => __( 'Database collation', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Database', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_table_collation' ),
 			),
-			'largest_tables'           => array(
+			'largest_tables'             => array(
 				'label'    => __( 'Largest database tables', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Database', 'pressvitals-site-auditor' ),
 				'tier'     => 5,
 				'callback' => array( $this, 'check_largest_tables' ),
 			),
-			'db_charset_client'        => array(
+			'db_charset_client'          => array(
 				'label'    => __( 'Database client charset', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Database', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_db_charset_client' ),
 			),
-			'theme_updates_pending'    => array(
+			'theme_updates_pending'      => array(
 				'label'    => __( 'Theme updates', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Environment', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_theme_updates_pending' ),
 			),
-			'inactive_plugins_themes'  => array(
+			'inactive_plugins_themes'    => array(
 				'label'    => __( 'Inactive plugins and themes', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Environment', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_inactive_plugins_themes' ),
 			),
-			'cron_overdue'             => array(
+			'cron_overdue'               => array(
 				'label'    => __( 'Scheduled events (WP-Cron)', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Performance', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_cron_overdue' ),
 			),
-			'transient_api_backed'     => array(
+			'transient_api_backed'       => array(
 				'label'    => __( 'API-backed transients', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Performance', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_transient_api_backed' ),
 			),
-			'expired_transients'       => array(
+			'expired_transients'         => array(
 				'label'    => __( 'Expired transient bloat', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Database', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_expired_transients' ),
 			),
-			'php_execution_limits'     => array(
+			'php_execution_limits'       => array(
 				'label'    => __( 'PHP execution limits', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Performance', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_php_execution_limits' ),
 			),
-			'db_index_health'          => array(
+			'db_index_health'            => array(
 				'label'    => __( 'Core table index health', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Database', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_db_index_health' ),
 			),
-			'postmeta_orphans'         => array(
+			'postmeta_orphans'           => array(
 				'label'    => __( 'Orphaned post metadata', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Database', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_postmeta_orphans' ),
 			),
-			'debug_log_not_public'     => array(
+			'debug_log_not_public'       => array(
 				'label'    => __( 'debug.log not publicly exposed', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 1,
 				'callback' => array( $this, 'check_debug_log_not_public' ),
 			),
-			'heavy_autoloaded_options' => array(
+			'heavy_autoloaded_options'   => array(
 				'label'    => __( 'Large individual autoloaded options', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Database', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_heavy_autoloaded_options' ),
 			),
-			'revision_and_trash_bloat' => array(
+			'revision_and_trash_bloat'   => array(
 				'label'    => __( 'Post revisions and trash accumulation', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Database', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_revision_and_trash_bloat' ),
 			),
-			'cron_loopback_health'     => array(
+			'cron_loopback_health'       => array(
 				'label'    => __( 'WP-Cron HTTP loopback spawn', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Performance', 'pressvitals-site-auditor' ),
 				'tier'     => 2,
 				'callback' => array( $this, 'check_cron_loopback_health' ),
 			),
-			'opcache_status'           => array(
+			'opcache_status'             => array(
 				'label'    => __( 'Zend OPcache enabled', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Performance', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_opcache_status' ),
 			),
-			'maintenance_mode_stuck'   => array(
+			'maintenance_mode_stuck'     => array(
 				'label'    => __( 'Maintenance mode not stuck', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Availability', 'pressvitals-site-auditor' ),
 				'tier'     => 1,
 				'callback' => array( $this, 'check_maintenance_mode_stuck' ),
 			),
-			'development_mode_off'     => array(
+			'development_mode_off'       => array(
 				'label'    => __( 'Development mode off in production', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Performance', 'pressvitals-site-auditor' ),
 				'tier'     => 2,
 				'callback' => array( $this, 'check_development_mode_off' ),
 			),
-			'env_type_production'      => array(
+			'env_type_production'        => array(
 				'label'    => __( 'Environment type is production', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Environment', 'pressvitals-site-auditor' ),
 				'tier'     => 2,
 				'callback' => array( $this, 'check_env_type_production' ),
 			),
-			'db_prefix_customized'     => array(
+			'db_prefix_customized'       => array(
 				'label'    => __( 'Custom database table prefix', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 4,
 				'callback' => array( $this, 'check_db_prefix_customized' ),
 			),
-			'uploads_php_execution'    => array(
+			'uploads_php_execution'      => array(
 				'label'    => __( 'PHP execution blocked in uploads', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 2,
 				'callback' => array( $this, 'check_uploads_php_execution' ),
 			),
-			'password_hashes_modern'   => array(
+			'password_hashes_modern'     => array(
 				'label'    => __( 'Password hashing algorithm', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_password_hashes_modern' ),
 			),
-			'modern_image_formats'     => array(
+			'modern_image_formats'       => array(
 				'label'    => __( 'Modern image format support (WebP/AVIF)', 'pressvitals-site-auditor' ),
 				'group'    => __( 'Performance', 'pressvitals-site-auditor' ),
 				'tier'     => 3,
 				'callback' => array( $this, 'check_modern_image_formats' ),
+			),
+			'core_auto_updates_enabled'  => array(
+				'label'    => __( 'Core security auto-updates enabled', 'pressvitals-site-auditor' ),
+				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
+				'tier'     => 2,
+				'callback' => array( $this, 'check_core_auto_updates_enabled' ),
+			),
+			'imagick_ghostscript_policy' => array(
+				'label'    => __( 'ImageMagick Ghostscript policy', 'pressvitals-site-auditor' ),
+				'group'    => __( 'Security', 'pressvitals-site-auditor' ),
+				'tier'     => 2,
+				'callback' => array( $this, 'check_imagick_ghostscript_policy' ),
 			),
 		);
 
@@ -1676,7 +1688,7 @@ class PVSA_Engine {
 		if ( 405 === $code || false !== stripos( $body, 'XML-RPC server accepts POST' ) ) {
 			return array(
 				'status' => 'warn',
-				'detail' => __( 'xmlrpc.php is enabled — an attack surface for brute-force amplification; disable if unused.', 'pressvitals-site-auditor' ),
+				'detail' => __( 'xmlrpc.php is enabled — an attack surface for brute-force amplification and batched pingback DoS; disable or block it if unused.', 'pressvitals-site-auditor' ),
 			);
 		}
 		// translators: %d: HTTP status code
@@ -2162,53 +2174,109 @@ class PVSA_Engine {
 		if ( ! function_exists( 'get_core_updates' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/update.php';
 		}
+
+		/**
+		 * Filter the detected WordPress core version (useful for testing).
+		 *
+		 * @param string $version Current WordPress version.
+		 */
+		$current       = (string) apply_filters( 'pvsa_current_wp_version', get_bloginfo( 'version' ) );
+		$current_clean = preg_replace( '/-.*$/', '', $current );
+		$cur_parts     = explode( '.', $current_clean );
+		$cur_branch    = implode( '.', array_slice( $cur_parts, 0, 2 ) );
+
 		$updates = function_exists( 'get_core_updates' ) ? get_core_updates() : false;
+		$offer   = null;
+		if ( ! empty( $updates ) && is_array( $updates ) ) {
+			foreach ( $updates as $update ) {
+				if ( isset( $update->response ) && 'upgrade' === $update->response ) {
+					$offer = $update;
+					break;
+				}
+			}
+		}
+
+		if ( null !== $offer ) {
+			$offered = '';
+			if ( isset( $offer->current ) ) {
+				$offered = (string) $offer->current;
+			} elseif ( isset( $offer->version ) ) {
+				$offered = (string) $offer->version;
+			}
+
+			$off_branch = '' !== $offered ? implode( '.', array_slice( explode( '.', $offered ), 0, 2 ) ) : '';
+
+			if ( '' !== $offered && $cur_branch === $off_branch ) {
+				return array(
+					'status' => 'fail',
+					/* translators: 1: current WordPress version, 2: offered WordPress version */
+					'detail' => sprintf( __( 'A WordPress maintenance/security update is available (%1$s → %2$s) — apply it promptly.', 'pressvitals-site-auditor' ), $current, $offered ),
+				);
+			}
+			return array(
+				'status' => 'warn',
+				/* translators: 1: current WordPress version, 2: offered WordPress version */
+				'detail' => sprintf( __( 'A WordPress feature update is available (%1$s → %2$s).', 'pressvitals-site-auditor' ), $current, '' !== $offered ? $offered : __( 'newer', 'pressvitals-site-auditor' ) ),
+			);
+		}
+
+		/**
+		 * Minimum known security-patched WordPress versions per maintained branch.
+		 *
+		 * Ensures unpatched point releases (e.g. 7.1.4 missing the 7.1.5 security fixes)
+		 * are flagged even if the WordPress update transient has not refreshed yet.
+		 *
+		 * @param array<string,string> $versions Map of branch (X.Y) => minimum secure version.
+		 */
+		$min_secure = apply_filters(
+			'pvsa_wp_core_min_secure_versions',
+			array(
+				'6.8' => '6.8.12',
+				'6.9' => '6.9.12',
+				'7.0' => '7.0.9',
+				'7.1' => '7.1.5',
+			)
+		);
+
+		if ( is_array( $min_secure ) && isset( $min_secure[ $cur_branch ] ) && version_compare( $current_clean, $min_secure[ $cur_branch ], '<' ) ) {
+			return array(
+				'status' => 'fail',
+				/* translators: 1: current WordPress version, 2: minimum secure version */
+				'detail' => sprintf( __( 'WordPress %1$s is missing critical security patches — update immediately to %2$s or later.', 'pressvitals-site-auditor' ), $current, $min_secure[ $cur_branch ] ),
+			);
+		}
+
+		// Offline / unpopulated update cache fallback: flag outdated or legacy branches.
 		if ( empty( $updates ) || ! is_array( $updates ) ) {
+			$latest_stable  = (string) apply_filters( 'pvsa_wp_latest_stable_version', '7.1.5' );
+			$latest_branch  = implode( '.', array_slice( explode( '.', $latest_stable ), 0, 2 ) );
+			$min_maintained = (string) apply_filters( 'pvsa_wp_min_maintained_branch', '6.8' );
+
+			if ( version_compare( $cur_branch, $min_maintained, '<' ) ) {
+				return array(
+					'status' => 'fail',
+					/* translators: 1: current WordPress version, 2: latest stable WordPress version */
+					'detail' => sprintf( __( 'WordPress %1$s is on an outdated legacy branch — update to %2$s.', 'pressvitals-site-auditor' ), $current, $latest_stable ),
+				);
+			}
+
+			if ( version_compare( $cur_branch, $latest_branch, '<' ) ) {
+				return array(
+					'status' => 'warn',
+					/* translators: 1: current WordPress version, 2: latest stable WordPress version */
+					'detail' => sprintf( __( 'WordPress %1$s is behind the latest stable release (%2$s) — plan an update.', 'pressvitals-site-auditor' ), $current, $latest_stable ),
+				);
+			}
+
 			return array(
 				'status' => 'pass',
 				'detail' => __( 'WordPress core is up to date (or no update data yet).', 'pressvitals-site-auditor' ),
 			);
 		}
 
-		$offer = null;
-		foreach ( $updates as $update ) {
-			if ( isset( $update->response ) && 'upgrade' === $update->response ) {
-				$offer = $update;
-				break;
-			}
-		}
-		if ( null === $offer ) {
-			return array(
-				'status' => 'pass',
-				'detail' => __( 'WordPress core is up to date.', 'pressvitals-site-auditor' ),
-			);
-		}
-
-		$current = get_bloginfo( 'version' );
-		$offered = '';
-		if ( isset( $offer->current ) ) {
-			$offered = (string) $offer->current;
-		} elseif ( isset( $offer->version ) ) {
-			$offered = (string) $offer->version;
-		}
-
-		$cur_branch = implode( '.', array_slice( explode( '.', $current ), 0, 2 ) );
-		$off_branch = '' !== $offered ? implode( '.', array_slice( explode( '.', $offered ), 0, 2 ) ) : '';
-
-		if ( '' !== $offered && $cur_branch === $off_branch ) {
-			// translators: 1: current version, 2: offered version
-			return array(
-				'status' => 'fail',
-				// translators: 1: dynamic value
-				'detail' => sprintf( __( 'A WordPress maintenance/security update is available (%1$s → %2$s) — apply it promptly.', 'pressvitals-site-auditor' ), $current, $offered ),
-			);
-		}
-		// translators: 1: current version, 2: offered version
 		return array(
-			'status' => 'warn',
-			// translators: 1: current version, 2: new version
-			// translators: 1: dynamic value
-			'detail' => sprintf( __( 'A WordPress feature update is available (%1$s → %2$s).', 'pressvitals-site-auditor' ), $current, '' !== $offered ? $offered : __( 'newer', 'pressvitals-site-auditor' ) ),
+			'status' => 'pass',
+			'detail' => __( 'WordPress core is up to date.', 'pressvitals-site-auditor' ),
 		);
 	}
 
@@ -3609,6 +3677,91 @@ class PVSA_Engine {
 		return array(
 			'status' => 'warn',
 			'detail' => __( 'Active image editor does not support modern WebP or AVIF image generation. Upgrade PHP GD or ImageMagick to optimize image delivery and LCP.', 'pressvitals-site-auditor' ),
+		);
+	}
+
+	/**
+	 * Verify that WordPress core automatic minor security updates are not disabled.
+	 *
+	 * Critical short-cycle security patches (e.g. WP 7.0.2, 7.1.4, 7.1.5) rely on
+	 * background minor updates to close actively exploited vulnerabilities quickly.
+	 *
+	 * @return array
+	 */
+	public function check_core_auto_updates_enabled() {
+		$updater_disabled = defined( 'AUTOMATIC_UPDATER_DISABLED' ) && AUTOMATIC_UPDATER_DISABLED;
+		$updater_disabled = (bool) apply_filters( 'pvsa_automatic_updater_disabled', $updater_disabled );
+
+		if ( $updater_disabled ) {
+			return array(
+				'status' => 'warn',
+				'detail' => __( 'AUTOMATIC_UPDATER_DISABLED is enabled — background WordPress security updates will not be applied automatically.', 'pressvitals-site-auditor' ),
+			);
+		}
+
+		$core_setting = defined( 'WP_AUTO_UPDATE_CORE' ) ? WP_AUTO_UPDATE_CORE : 'minor';
+		$core_setting = apply_filters( 'pvsa_wp_auto_update_core', $core_setting );
+
+		if ( false === $core_setting || 'false' === $core_setting || ! apply_filters( 'allow_minor_auto_core_updates', true ) ) {
+			return array(
+				'status' => 'warn',
+				'detail' => __( 'Automatic minor core security updates are disabled (WP_AUTO_UPDATE_CORE or allow_minor_auto_core_updates). Enable minor auto-updates to receive urgent security patches promptly.', 'pressvitals-site-auditor' ),
+			);
+		}
+
+		return array(
+			'status' => 'pass',
+			'detail' => __( 'Automatic minor security updates for WordPress core are enabled.', 'pressvitals-site-auditor' ),
+		);
+	}
+
+	/**
+	 * Audit ImageMagick (Imagick) for risky Ghostscript delegate formats (PS/EPS/PDF/XPS).
+	 *
+	 * Mitigates upload-based RCE vectors involving Ghostscript delegates (e.g. CVE-2026-65640).
+	 *
+	 * @return array
+	 */
+	public function check_imagick_ghostscript_policy() {
+		/**
+		 * Filter the list of Imagick formats (null falls back to Imagick::queryFormats()).
+		 *
+		 * @param array|null $formats Array of uppercase format strings, or null to auto-detect.
+		 */
+		$formats = apply_filters( 'pvsa_imagick_formats', null );
+
+		if ( null === $formats ) {
+			if ( ! class_exists( 'Imagick' ) || ! method_exists( 'Imagick', 'queryFormats' ) ) {
+				return array(
+					'status' => 'pass',
+					'detail' => __( 'ImageMagick (Imagick) is not loaded; Ghostscript delegate surface is not exposed.', 'pressvitals-site-auditor' ),
+				);
+			}
+			$formats = Imagick::queryFormats();
+		}
+
+		if ( ! is_array( $formats ) ) {
+			return array(
+				'status' => 'pass',
+				'detail' => __( 'Could not enumerate ImageMagick formats.', 'pressvitals-site-auditor' ),
+			);
+		}
+
+		$upper   = array_map( 'strtoupper', $formats );
+		$risky   = array( 'PS', 'PS2', 'PS3', 'EPS', 'EPSF', 'EPSI', 'PDF', 'XPS' );
+		$exposed = array_values( array_intersect( $risky, $upper ) );
+
+		if ( ! empty( $exposed ) ) {
+			return array(
+				'status' => 'warn',
+				/* translators: %s: comma-separated list of ImageMagick Ghostscript delegate formats */
+				'detail' => sprintf( __( 'ImageMagick exposes Ghostscript delegate formats (%s). Restrict them in policy.xml to reduce upload-based RCE risk.', 'pressvitals-site-auditor' ), implode( ', ', $exposed ) ),
+			);
+		}
+
+		return array(
+			'status' => 'pass',
+			'detail' => __( 'ImageMagick is loaded with risky Ghostscript delegate formats (PS/EPS/PDF/XPS) disabled.', 'pressvitals-site-auditor' ),
 		);
 	}
 }

@@ -30,6 +30,7 @@ define( 'PVSA_OPTION_TOKEN', 'pvsa_token' );
 
 require_once PVSA_PLUGIN_DIR . 'includes/class-pvsa-engine.php';
 require_once PVSA_PLUGIN_DIR . 'includes/class-pvsa-rest.php';
+require_once PVSA_PLUGIN_DIR . 'includes/class-pvsa-abilities.php';
 require_once PVSA_PLUGIN_DIR . 'includes/class-pvsa-admin.php';
 
 /**
@@ -56,6 +57,7 @@ function pvsa_init() {
 	$engine->init();
 
 	( new PVSA_REST( $engine ) )->init();
+	( new PVSA_Abilities( $engine ) )->init();
 
 	if ( is_admin() ) {
 		( new PVSA_Admin( $engine ) )->init();
