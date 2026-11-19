@@ -1,26 +1,24 @@
-# Side-by-side WordPress installs at fixed WordPress x PHP combinations, for
-# manual / exploratory testing of PressVitals Site Auditor.
+# Side-by-side WordPress installs across current stable, pre-release, and previous
+# branches for compatibility and update-alert verification of PressVitals Site Auditor.
 #
 # NOT used by CI and NOT shipped to WordPress.org (excluded via .distignore).
-# For the automated PHPUnit suite use wp-env / `composer test` instead.
 #
-# Run (inside WSL2, from this directory):
-#   docker compose up -d
-# Then install each site in the browser:
-#   - WP 7.1 / PHP 8.3       -> http://localhost:8071 (wp-71 / latest WP)
-#   - WP 7.0 / PHP 8.3       -> http://localhost:8083 (wp-latest)
-#   - WP 6.4 / PHP 8.1       -> http://localhost:8081 (wp-mid)
-#   - WP 6.0 / PHP 7.4       -> http://localhost:8074 (wp-legacy)
-#   - IONOS WAAS (8.3/8.0)   -> http://localhost:8084 (wp-ionos / Web PHP 8.3 + CLI PHP 8.0)
-# Activate the plugin on each (Plugins -> PressVitals Site Auditor) and
-# compare behaviour across versions. Tear down with `docker compose down`
-# (add `-v` to also wipe the databases and start fresh).
+# Quick start (inside WSL2, from this directory):
+#   docker compose up -d                    # Core set: wp-latest (7.1.5), wp-next (7.2 RC), wp-71-outdated (7.1.4)
+#   docker compose --profile compat up -d   # Full compatibility & upgrade-alert matrix (adds 7.0, 6.9, 6.8, 6.0, ionos)
 #
-# The official image tags pin BOTH dimensions: wordpress:<wp>-php<php>-apache.
-# Verify/adjust tags at https://hub.docker.com/_/wordpress/tags
-# NOTE: PHP 7.4 is end-of-life; the official image only ships 7.4 on older WP
-# tags. If a 7.4 tag is unavailable, use wp-env (it bundles its own PHP images)
-# for the legacy combo.
+# Sites & expected `core_update_available` probe verdicts:
+#   - WP 7.2 RC   / PHP 8.3 -> http://localhost:8072 (wp-next)        -> PASS (pre-release / latest)
+#   - WP 7.1.5    / PHP 8.3 -> http://localhost:8083 (wp-latest)      -> PASS (current stable & security-patched)
+#   - WP 7.1.4    / PHP 8.3 -> http://localhost:8071 (wp-71-outdated) -> FAIL (urgent 7.1.5 security update required)
+#   - WP 7.0.x    / PHP 8.3 -> http://localhost:8070 (wp-70)          -> WARN/FAIL (feature or security update required)
+#   - WP 6.9.x    / PHP 8.2 -> http://localhost:8069 (wp-69)          -> WARN/FAIL (Abilities API baseline + update alert)
+#   - WP 6.8.x    / PHP 8.2 -> http://localhost:8068 (wp-68)          -> WARN/FAIL (bcrypt baseline + update alert)
+#   - WP 6.0      / PHP 7.4 -> http://localhost:8074 (wp-legacy)      -> FAIL (legacy branch + PHP 7.4 EOL -> update!)
+#   - IONOS WAAS  (8.3/8.0) -> http://localhost:8084 (wp-ionos)       -> WARN (differential Web vs CLI PHP runtime)
+#
+# Tear down and reclaim disk space:
+#   docker compose --profile compat down -v
 
 services:
   db:
@@ -36,25 +34,25 @@ services:
       timeout: 5s
       retries: 5
 
-  wp-71:
+  wp-next:
     image: wordpress:beta
     depends_on:
       db:
         condition: service_healthy
     ports:
-      - "8071:80"
+      - "8072:80"
     environment:
       WORDPRESS_DB_HOST: db
       WORDPRESS_DB_USER: root
       WORDPRESS_DB_PASSWORD: root
-      WORDPRESS_DB_NAME: wp_71
+      WORDPRESS_DB_NAME: wp_next
       WORDPRESS_DEBUG: "1"
     volumes:
-      - wp_71:/var/www/html
+      - wp_next:/var/www/html
       - ./:/var/www/html/wp-content/plugins/pressvitals-site-auditor
 
   wp-latest:
-    image: wordpress:php8.3-apache
+    image: wordpress:7.1.5-php8.3-apache
     depends_on:
       db:
         condition: service_healthy
@@ -70,25 +68,80 @@ services:
       - wp_latest:/var/www/html
       - ./:/var/www/html/wp-content/plugins/pressvitals-site-auditor
 
-  wp-mid:
-    image: wordpress:6.4-php8.1-apache
+  wp-71-outdated:
+    image: wordpress:7.1.4-php8.3-apache
     depends_on:
       db:
         condition: service_healthy
     ports:
-      - "8081:80"
+      - "8071:80"
     environment:
       WORDPRESS_DB_HOST: db
       WORDPRESS_DB_USER: root
       WORDPRESS_DB_PASSWORD: root
-      WORDPRESS_DB_NAME: wp_mid
+      WORDPRESS_DB_NAME: wp_71_outdated
       WORDPRESS_DEBUG: "1"
     volumes:
-      - wp_mid:/var/www/html
+      - wp_71_outdated:/var/www/html
+      - ./:/var/www/html/wp-content/plugins/pressvitals-site-auditor
+
+  wp-70:
+    image: wordpress:7.0-php8.3-apache
+    profiles: ["compat"]
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8070:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: root
+      WORDPRESS_DB_PASSWORD: root
+      WORDPRESS_DB_NAME: wp_70
+      WORDPRESS_DEBUG: "1"
+    volumes:
+      - wp_70:/var/www/html
+      - ./:/var/www/html/wp-content/plugins/pressvitals-site-auditor
+
+  wp-69:
+    image: wordpress:6.9-php8.2-apache
+    profiles: ["compat"]
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8069:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: root
+      WORDPRESS_DB_PASSWORD: root
+      WORDPRESS_DB_NAME: wp_69
+      WORDPRESS_DEBUG: "1"
+    volumes:
+      - wp_69:/var/www/html
+      - ./:/var/www/html/wp-content/plugins/pressvitals-site-auditor
+
+  wp-68:
+    image: wordpress:6.8-php8.2-apache
+    profiles: ["compat"]
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8068:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: root
+      WORDPRESS_DB_PASSWORD: root
+      WORDPRESS_DB_NAME: wp_68
+      WORDPRESS_DEBUG: "1"
+    volumes:
+      - wp_68:/var/www/html
       - ./:/var/www/html/wp-content/plugins/pressvitals-site-auditor
 
   wp-legacy:
     image: wordpress:6.0-php7.4-apache
+    profiles: ["compat"]
     depends_on:
       db:
         condition: service_healthy
@@ -107,6 +160,7 @@ services:
   wp-ionos:
     build:
       context: .docker/ionos
+    profiles: ["compat"]
     depends_on:
       db:
         condition: service_healthy
@@ -124,8 +178,11 @@ services:
 
 volumes:
   db_data:
-  wp_71:
+  wp_next:
   wp_latest:
-  wp_mid:
+  wp_71_outdated:
+  wp_70:
+  wp_69:
+  wp_68:
   wp_legacy:
   wp_ionos:
