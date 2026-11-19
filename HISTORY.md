@@ -1,5 +1,21 @@
 # History & Changelog
 
+## 2026-11-19 (Unreleased — WP 6.8–7.2 Security Hardening, Abilities API & Multi-Version Docker Matrix)
+- **Docker & CI Modernization**:
+  - Updated [`docker-compose.yml`](file:///home/merolhack/fl/pressvitals-site-auditor/docker-compose.yml) and [`.docker/initdb/01-create-databases.sql`](file:///home/merolhack/fl/pressvitals-site-auditor/.docker/initdb/01-create-databases.sql) to cover `wp-latest` (`7.1.5`), `wp-next` (`wordpress:beta` / 7.2 RC), `wp-71-outdated` (`7.1.4` to validate urgent security alerts), plus `--profile compat` services (`wp-70`, `wp-69`, `wp-68`, `wp-legacy` 6.0, `wp-ionos`).
+  - Expanded [`.github/workflows/tests.yml`](file:///home/merolhack/fl/pressvitals-site-auditor/.github/workflows/tests.yml) to include WordPress `6.8` and `6.9` and upgraded all workflows to `actions/checkout@v5`.
+- **Core Update & Security Probes ([`includes/class-pvsa-engine.php`](file:///home/merolhack/fl/pressvitals-site-auditor/includes/class-pvsa-engine.php))**:
+  - Upgraded `check_core_update_available()` with filterable minimum security-patched versions (`pvsa_wp_core_min_secure_versions`: `6.8→6.8.12`, `6.9→6.9.12`, `7.0→7.0.9`, `7.1→7.1.5`) and offline/legacy branch fallback so outdated WordPress installs always flag required updates.
+  - Added `core_auto_updates_enabled` probe (Security, Tier 2) to detect disabled background minor security updates.
+  - Added `imagick_ghostscript_policy` probe (Security, Tier 2) to audit exposed Ghostscript delegates (`PS`, `EPS`, `PDF`, `XPS`) for `CVE-2026-65640` mitigation.
+  - Enhanced `xmlrpc_status` warning detail to flag batched pingback DoS risk (WP 7.1.5).
+- **WordPress 6.9+ Abilities API ([`includes/class-pvsa-abilities.php`](file:///home/merolhack/fl/pressvitals-site-auditor/includes/class-pvsa-abilities.php))**:
+  - Conditionally registers read-only `pressvitals/get-health` and `pressvitals/run-audit` abilities gated by `manage_options` when `wp_register_ability()` is available.
+- **Tests & Modular Wiki**:
+  - Added 7 new unit tests in [`tests/test-engine.php`](file:///home/merolhack/fl/pressvitals-site-auditor/tests/test-engine.php) covering offline/unpatched core updates (`7.1.4`, `7.0.9`, `6.0`, `7.1.5`, `7.2-RC1`), auto-updates, Imagick Ghostscript policy, and `PVSA_Abilities`.
+  - Updated [`wiki/wordpress-compatibility.md`](file:///home/merolhack/fl/pressvitals-site-auditor/wiki/wordpress-compatibility.md), [`wiki/architecture.md`](file:///home/merolhack/fl/pressvitals-site-auditor/wiki/architecture.md), [`wiki/tools-and-operations.md`](file:///home/merolhack/fl/pressvitals-site-auditor/wiki/tools-and-operations.md), [`wiki/index.md`](file:///home/merolhack/fl/pressvitals-site-auditor/wiki/index.md), and [`wiki/log.md`](file:///home/merolhack/fl/pressvitals-site-auditor/wiki/log.md).
+  - *Note: Committed locally only; push and v1.7.0 release deferred per user request.*
+
 ## 2026-11-18 (v1.6.0 Release — Dedicated `/health` Uptime Endpoint, `pvsa_report_http_status` Filter & REST Deprecation Roadmap)
 - **REST API Separation of Concerns ([`includes/class-pvsa-rest.php`](file:///home/merolhack/fl/pressvitals-site-auditor/includes/class-pvsa-rest.php))**:
   - **New `GET /wp-json/pressvitals/v1/health` Endpoint**: Token-gated, compact JSON payload (`ok`, `verdict`, `fail_on`, `fail_count`, `warn_count`, `failing`, `time`) purpose-built for uptime monitors (UptimeRobot, BetterStack, load balancers). Returns `HTTP 200` when healthy and `HTTP 503` when the verdict reaches `fail_on` (`fail` by default; `warn` via `?fail_on=warn`).

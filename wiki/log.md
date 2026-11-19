@@ -96,3 +96,11 @@ Generated complete infrastructure configurations covering:
 - **New Modular Wiki Page:** Created [`wiki/rest-api-and-monitoring.md`](rest-api-and-monitoring.md) documenting `/ping`, `/health?fail_on=fail|warn`, `/report?always_200=1`, diagnostic headers (`X-PVSA-*`, `X-PVSA-Deprecation`, `Cache-Control: no-store`), `pvsa_report_http_status` filter, and the 1.6.0 → 2.0.0 migration roadmap.
 - **Cross-References Updated:** Linked from `wiki/index.md`, `wiki/architecture.md`, and `wiki/wordpress-org-and-releases.md`.
 - **Code & Tests:** Implemented `/health`, `pvsa_report_http_status`, `Cache-Control: no-store`, and `X-PVSA-Deprecation` in `includes/class-pvsa-rest.php`; expanded `tests/test-rest.php` and synchronized `README.md` + `readme.txt` for v1.6.0.
+
+---
+
+## [2026-11-19] Ingestion | WordPress 6.8–7.2 Roadmap Audit, Core Security Probes & Abilities API
+- **Research & Security Alignment:** Audited WordPress 6.8–7.1.5 security advisories (7.0.2 wp2shell, 7.0.4 Imagick/Ghostscript CVE-2026-65640, 7.1.4 RCE in updater, 7.1.5 20-fix release) and WP 7.2 RC1 roadmap (including Secrets API deferral to 7.3).
+- **Engine & Abilities Additions:** Added offline/micro-patch security enforcement to `check_core_update_available()`, added `core_auto_updates_enabled` and `imagick_ghostscript_policy` probes, strengthened `xmlrpc_status`, and introduced conditional WP 6.9+ Abilities API support in `includes/class-pvsa-abilities.php`.
+- **Docker & CI Matrix:** Modernized `docker-compose.yml` (`wp-latest` 7.1.5, `wp-next` 7.2 RC, `wp-71-outdated` 7.1.4, plus `--profile compat` for 7.0, 6.9, 6.8, 6.0, ionos) and added WP 6.8/6.9 + `actions/checkout@v5` to GitHub Actions.
+- **Wiki Sync:** Updated `wiki/wordpress-compatibility.md`, `wiki/architecture.md`, `wiki/tools-and-operations.md`, `wiki/index.md`, and `HISTORY.md`.

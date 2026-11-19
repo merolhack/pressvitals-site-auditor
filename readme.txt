@@ -127,6 +127,8 @@ A callback returns `array( 'status' => 'pass'|'warn'|'fail', 'detail' => '…' )
 * `pvsa_orphan_tables_warn` — non-core table count above which the probe warns.
 * `pvsa_sending_domain` — domain used for the SPF/DMARC lookup.
 * `pvsa_report_http_status` — filter the HTTP status code (200 or 503) returned by `/report` and `/health`.
+* `pvsa_wp_core_min_secure_versions` — override the minimum known security-patched WordPress versions per branch (e.g. `7.1 => 7.1.5`).
+* `pvsa_imagick_formats` — override detected ImageMagick formats for testing the Ghostscript policy probe.
 
 = Compatibility =
 

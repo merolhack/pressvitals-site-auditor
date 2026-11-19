@@ -29,14 +29,17 @@ Running Composer or PHPCS directly in the raw WSL environment can fail due to PH
 
 ### Docker Testing Commands
 ```bash
-# Run PHPUnit test suite inside bleeding-edge container
-docker compose exec -w /var/www/html/wp-content/plugins/pressvitals-site-auditor wp-71 vendor/bin/phpunit
+# Start core test set: wp-latest (7.1.5), wp-next (7.2 RC), wp-71-outdated (7.1.4)
+docker compose up -d
 
-# Run PHPUnit test suite inside current stable container
-docker compose exec -w /var/www/html/wp-content/plugins/pressvitals-site-auditor wp-latest vendor/bin/phpunit
+# Start full compatibility & update-alert matrix (adds 7.0, 6.9, 6.8, 6.0, ionos)
+docker compose --profile compat up -d
+
+# Run PHPUnit test suite inside latest stable container (Zero-Hang Protocol)
+timeout 180s docker compose exec -T -w /var/www/html/wp-content/plugins/pressvitals-site-auditor wp-latest vendor/bin/phpunit < /dev/null
 
 # Run PHPCS checks (WordPress-Core ruleset)
-docker compose exec -w /var/www/html/wp-content/plugins/pressvitals-site-auditor wp-latest vendor/bin/phpcs
+timeout 120s docker compose exec -T -w /var/www/html/wp-content/plugins/pressvitals-site-auditor wp-latest vendor/bin/phpcs < /dev/null
 ```
 
 ### Multi-Hosting Architecture Test Matrix (`.docker/docker-compose.hosting.yml`)

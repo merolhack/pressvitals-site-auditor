@@ -48,8 +48,11 @@ This LLM Wiki is structured according to the [Karpathy LLM Wiki Architecture](ht
 - **SVN Repository URL**: `https://plugins.svn.wordpress.org/pressvitals-site-auditor`
 - **Codebase Memory Graph**: `home-merolhack-fl-pressvitals-site-auditor`
 - **Local WordPress Environments**:
-  - `wp-71`: `http://localhost:8071` (WordPress 7.1 Beta / Bleeding Edge)
-  - `wp-latest`: `http://localhost:8083` (WordPress Latest Stable)
-  - `wp-mid`: `http://localhost:8081` (WordPress Intermediate)
-  - `wp-legacy`: `http://localhost:8074` (WordPress 6.3 Minimum Supported)
-  - `wp-ionos`: `http://localhost:8084` (IONOS WAAS Emulation: Web PHP 8.3 + CLI PHP 8.0)
+  - `wp-next`: `http://localhost:8072` (WordPress 7.2 RC / Beta)
+  - `wp-latest`: `http://localhost:8083` (WordPress 7.1.5 Latest Stable + PHP 8.3)
+  - `wp-71-outdated`: `http://localhost:8071` (WordPress 7.1.4 — validates urgent `7.1.5` security update `FAIL`)
+  - `wp-70` *(compat)*: `http://localhost:8070` (WordPress 7.0.x + PHP 8.3)
+  - `wp-69` *(compat)*: `http://localhost:8069` (WordPress 6.9.x + PHP 8.2 — Abilities API baseline)
+  - `wp-68` *(compat)*: `http://localhost:8068` (WordPress 6.8.x + PHP 8.2 — bcrypt baseline)
+  - `wp-legacy` *(compat)*: `http://localhost:8074` (WordPress 6.0 Minimum Supported + PHP 7.4)
+  - `wp-ionos` *(compat)*: `http://localhost:8084` (IONOS WAAS Emulation: Web PHP 8.3 + CLI PHP 8.0)

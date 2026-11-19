@@ -47,11 +47,17 @@ machine-readable monitoring and auditing**:
 - **Scheduled + alerting** — daily WP-Cron run that emails the admin on a fail verdict.
 - **Severity tiers + worst-of verdict** — a single green/red signal.
 - **Probes core does not run** — TLS certificate-expiry countdown, PHP micro-patch
-  security advisory auditing (CVE-2026-109618 / PHP2Shell), PHP runtime hardening
+  security advisory auditing (CVE-2026-109618 / PHP2Shell), WordPress core micro-patch
+  security & auto-update auditing (`core_auto_updates_enabled`), ImageMagick Ghostscript
+  policy auditing (`imagick_ghostscript_policy` / CVE-2026-65640), PHP runtime hardening
   (`expose_php`, `disable_functions`, `allow_url_include`), `.env`/secret web
   exposure, a web-root stray-backup scanner, baseline security headers, forced-HTTPS,
-  XML-RPC exposure, default-`admin` detection, SPF + DMARC email DNS, homepage
-  indexability, OPcache status, cron loopback health, and database-bloat checks.
+  XML-RPC exposure (including batched pingback DoS), default-`admin` detection, SPF +
+  DMARC email DNS, homepage indexability, OPcache status, cron loopback health, and
+  database-bloat checks.
+- **WordPress 6.9+ Abilities API** — conditionally registers read-only
+  `pressvitals/get-health` and `pressvitals/run-audit` abilities (gated by
+  `manage_options`) for native discovery by AI agents and MCP clients.
 - **Pluggable + configurable** — register your own probes via `pvsa_registered_checks`
   and tune every threshold with filters.
 

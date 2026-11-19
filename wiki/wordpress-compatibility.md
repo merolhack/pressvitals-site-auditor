@@ -1,35 +1,43 @@
-# WordPress Compatibility & Field Guide Audits
+# WordPress Compatibility, Roadmap & Security Audits
 
 > Part of the [PressVitals Site Auditor LLM Wiki](index.md).
 
 ## 1. Compatibility Overview
 
-PressVitals Site Auditor supports WordPress versions from **6.0 through 7.1.2 (Current Stable & Bleeding Edge)**.
-The plugin is tested continuously against four distinct Docker environments (`wp-legacy`, `wp-mid`, `wp-latest`, `wp-71`).
+PressVitals Site Auditor supports WordPress versions from **6.0 through 7.1.5 (Current Stable)** and is proactively audited against **WordPress 7.2 RC1** (scheduled release: December 8, 2026).
+
+Local multi-version Docker environments in [`docker-compose.yml`](file:///ubuntu-20.04/home/merolhack/fl/pressvitals-site-auditor/docker-compose.yml) validate both **forward compatibility** and **proactive update-required alerts** across current, pre-release, and outdated branches:
+
+| Container | Port | Image | Purpose | Expected `core_update_available` Verdict |
+| :--- | :---: | :--- | :--- | :--- |
+| `wp-next` | `8072` | `wordpress:beta` (WP 7.2 RC) | Forward compatibility with WP 7.2 RC | `PASS` |
+| `wp-latest` | `8083` | `wordpress:7.1.5-php8.3-apache` | Current stable & security-patched baseline | `PASS` |
+| `wp-71-outdated` | `8071` | `wordpress:7.1.4-php8.3-apache` | Unpatched point release (`7.1.4 → 7.1.5`) | `FAIL` (urgent security update) |
+| `wp-70` *(compat)* | `8070` | `wordpress:7.0-php8.3-apache` | Previous branch (`7.0.x`) | `WARN` (if `7.0.9`) / `FAIL` (if `< 7.0.9`) |
+| `wp-69` *(compat)* | `8069` | `wordpress:6.9-php8.2-apache` | Abilities API baseline (`6.9.x`) | `WARN` (if `6.9.12`) / `FAIL` (if `< 6.9.12`) |
+| `wp-68` *(compat)* | `8068` | `wordpress:6.8-php8.2-apache` | Bcrypt baseline (`6.8.x`) | `WARN` (if `6.8.12`) / `FAIL` (if `< 6.8.12`) |
+| `wp-legacy` *(compat)* | `8074` | `wordpress:6.0-php7.4-apache` | Minimum supported (`Requires at least: 6.0`) | `FAIL` (legacy branch + PHP 7.4 EOL) |
+| `wp-ionos` *(compat)* | `8084` | `.docker/ionos` | Decoupled Web PHP 8.3 vs CLI PHP 8.0 | `WARN` differential runtime |
 
 ---
 
-## 2. WordPress 7.1 & 7.1.2 Compatibility Audit (Verified 2026-09-23)
+## 2. WordPress 6.8 – 7.2 Roadmap & Security Audit (Verified 2026-11-19)
 
-The plugin has been fully audited against all architectural shifts introduced in WordPress 7.1 / 7.1.2:
-
-| WordPress 7.1 / 7.1.2 Shift | Impact Analysis & Mitigation | Status |
+| WordPress Shift / Advisory | Impact Analysis & Mitigation in PressVitals | Status |
 | :--- | :--- | :---: |
-| **Bcrypt Password Hashing (WP 6.8+)** | **Proactive audit added.** PVSA introduced probe `password_hashes_modern` to inspect `wp_users` for legacy MD5 (`$P$` / `$H$`) hashes and guide sites to migrate to bcrypt. | PASS |
-| **Modern Image Formats (WP 6.5+)** | **Proactive audit added.** PVSA introduced probe `modern_image_formats` to verify Imagick/GD support for WebP and AVIF generation. | PASS |
-| **Iframed Post Editor** | **No impact.** PVSA is a headless-first diagnostic tool with an independent admin dashboard (`Tools -> PressVitals Site Auditor`), zero post editor canvas hooks, and no custom Gutenberg blocks. | PASS |
-| **Client-Side Media Processing** | **No impact.** PVSA performs read-only filesystem and diagnostic checks, without intercepting media uploads or image processing pipelines. | PASS |
-| **@wordpress/components Updates** | **No impact.** Admin UI is rendered server-side in PHP with lightweight, vanilla CSS/JS. No direct npm dependency on `@wordpress/components`. | PASS |
-| **Persistent Toolbar** | **No impact.** PVSA does not add custom nodes or modify the WordPress admin top toolbar. | PASS |
-| **Public SVG Icon API** | **No impact.** All PVSA iconography is self-contained inline SVG within the admin template. | PASS |
-| **jQuery UI 1.14.2 Upgrade** | **No impact.** PVSA uses modern vanilla JavaScript (`pvsa-admin.js`) without any jQuery or jQuery UI dependencies. | PASS |
-| **Abilities API Improvements** | **Fully compatible.** PVSA strictly relies on standard WordPress capability checks (`manage_options`). | PASS |
+| **WP 7.1.5 (20 fixes, Nov 18, 2026) & 7.1.4 (22 fixes, Oct 28, 2026)** | `check_core_update_available()` enforces a filterable minimum security-patched map (`pvsa_wp_core_min_secure_versions`: `6.8→6.8.12`, `6.9→6.9.12`, `7.0→7.0.9`, `7.1→7.1.5`), flagging unpatched installs as `FAIL` even before `update_core` refreshes. | PASS |
+| **Core Auto-Updates for Urgent Patches (7.0.2 wp2shell, 7.1.4, 7.1.5)** | Added `core_auto_updates_enabled` probe (Security, Tier 2) to alert when `AUTOMATIC_UPDATER_DISABLED` or `WP_AUTO_UPDATE_CORE === false` blocks minor security auto-updates. | PASS |
+| **ImageMagick + Ghostscript RCE (`CVE-2026-65640`, WP 7.0.4)** | Added `imagick_ghostscript_policy` probe (Security, Tier 2) inspecting `Imagick::queryFormats()` for exposed `PS`/`EPS`/`PDF`/`XPS` delegates. | PASS |
+| **XML-RPC Batched Pingback DoS (WP 7.1.5)** | Enhanced `xmlrpc_status` warning detail to highlight batched pingback DoS alongside brute-force amplification. | PASS |
+| **Abilities API (WP 6.9+)** | Added conditional [`includes/class-pvsa-abilities.php`](file:///ubuntu-20.04/home/merolhack/fl/pressvitals-site-auditor/includes/class-pvsa-abilities.php) registering read-only `pressvitals/get-health` and `pressvitals/run-audit` abilities (gated by `manage_options`) when `wp_register_ability()` exists. | PASS |
+| **WP 7.2 RC1 (Dec 8, 2026)** | Zero Dashicons dependencies (all inline SVGs), zero custom Gutenberg blocks affected by iframed editor / React 19, no dependency on the reverted Secrets API (postponed to WP 7.3). | PASS |
+| **Bcrypt Password Hashing (WP 6.8+)** | Audited via `password_hashes_modern` probe. | PASS |
+| **Modern Image Formats (WP 6.5+ / 7.1 Client-Side Media)** | Audited via `modern_image_formats` probe (WebP/AVIF). | PASS |
 
-### Compatibility Status & Verification
-- `Tested up to: 7.1.2` confirmed in both plugin headers (`pressvitals-site-auditor.php`) and WordPress.org readme (`readme.txt`).
-- **100% PASS** verified across local multi-version Docker containers:
-  - `wp-71` on port `8071` (WordPress 7.1.2 Beta / Bleeding Edge)
-  - `wp-latest` on port `8083` (WordPress Latest Stable)
-  - `wp-mid` on port `8081` (WordPress Intermediate)
-  - `wp-legacy` on port `8074` (WordPress 6.0 Minimum Supported)
-- Automated PHPUnit test suite passes cleanly across all environments without deprecation warnings (51 tests, 116 assertions, 100% PASS).
+---
+
+## 3. CI Matrix Coverage (`.github/workflows/tests.yml`)
+
+- **PHP versions:** `7.4`, `8.0`, `8.2`, `8.3`, `8.4`
+- **WordPress versions:** `6.3`, `6.4`, `6.5`, `6.6`, `6.7`, `6.8`, `6.9`, `7.0`, `7.1`, `latest`, `nightly`
+- **GitHub Actions runtime:** Updated to `actions/checkout@v5` (Node 24 native, eliminating Node 20 deprecation warnings).
