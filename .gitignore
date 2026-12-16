@@ -19,4 +19,10 @@
 test*.php
 report_*.txt
 .docker/.env.hosting
+.metrics/
+
+# Secrets
+.env
+.env.*
+!.env.example
 

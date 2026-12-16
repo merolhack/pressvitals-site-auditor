@@ -44,6 +44,8 @@
 *.sh
 /report_*.txt
 /wiki
+/.metrics
+/scripts
 
 AGENTS.md
 + /data/
@@ -51,3 +53,7 @@ AGENTS.md
 *.json
 *Zone.Identifier*
 /.phpunit.result.cache
+
+/.env
+/.env.*
+/.env.example
