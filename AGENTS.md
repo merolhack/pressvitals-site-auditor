@@ -55,28 +55,38 @@ This document defines the schema and operating rules for any LLM agent interacti
    - ALWAYS configure `--connect-timeout 10 --max-time 30` on any `curl` calls targeting WordPress.org APIs or SVN.
    - See detailed documentation in [`wiki/operations/preventing-unattended-hangs-and-process-timeouts.md`](wiki/operations/preventing-unattended-hangs-and-process-timeouts.md).
 
-6. **Mandatory Secondary Model Delegation (Ollama: `gemma4:cloud` &rarr; `qwen3:8b-8k` via `consultar_modelo_local`) [MUST]:**
-   - Whenever a task is mechanical, repetitive, or of low complexity (generating docstrings, simple formatting, repetitive boilerplate, isolated summaries, basic regex/cleaning, or direct Q&A without multi-file context), agents **MUST** delegate execution to secondary models via `call_mcp_tool` on `ollama-local` &rarr; `consultar_modelo_local`.
-   - **Model Priority:** ALWAYS use **`gemma4:cloud`** first whenever sufficient weekly usage quota is available (< 90%); subsequently fall back to **`qwen3:8b-8k`** (local model) when quota is depleted or cloud calls fail.
-   - **DO NOT** consume cloud LLM context or high-level reasoning for low-risk, isolated tasks.
-   - Core architectural decisions, multi-file refactoring, Git/SVN releases, and security audits **MUST NOT** be delegated.
+6. **Mandatory Secondary Model Delegation (`ai-router` → `delegar_ia`) [MUST]:**
+   - Punto de entrada único para delegación mecánica o aislada: **`ai-router` → `delegar_ia(prompt, task_type, sensitive)`** (o el MCP directo correspondiente).
+   - **Sin secretos** (copy, docs, wiki, resúmenes, diffs, boilerplate): **`groq-cloud`** (`openai/gpt-oss-120b`, o `gpt-oss-20b` para formato simple), fallback único **`nvidia-nim`** (`lightning`).
+   - **Arquitectura, priorización P0–P3, contexto largo o visión**: **`nvidia-nim`** (`lightning` / `super_vl`).
+   - **Secretos (`.env`, tokens, llaves SSH, PII) u offline (≤ 1.5 KB)**: **`ollama-local`** (`qwen3:8b-agent`, `offline_only=True`, fail-closed sin fallback cloud).
+   - **DO NOT** consume primary agent context for low-risk, isolated mechanical tasks; conversely, core architectural decisions, multi-file refactoring, Git/SVN releases, and security/WordPress.org policy audits **MUST NOT** be delegated.
    - See matrix below and [`wiki/ollama-delegation.md`](wiki/ollama-delegation.md).
 
-### 🧠 Protocolo de Delegación Obligatoria a Modelos Secundarios (Ollama: Gemma4 Cloud / Qwen3 Local)
+7. **Control de Historial (Eficiencia de Contexto):**
+   - Mantener **1 sola fase por conversación** (no mezclar auditoría, Docker, CI/CD, releases y SEO en el mismo hilo).
+   - Al cambiar de fase, generar un resumen handoff ≤ 2 KB y usar `/compact` o abrir una conversación nueva.
 
-Se establece como instrucción obligatoria (**"MUST"**) para **TODOS los agentes** delegar tareas mecánicas y de bajo riesgo a `consultar_modelo_local` respetando la jerarquía `gemma4:cloud` (si hay cuota semanal disponible) y `qwen3:8b-8k` (fallback local):
+8. **Regla PowerShell 5.1 → WSL (Anti-Quoting):**
+   - Prohibido pasar comillas dobles anidadas o pipes `|` inline dentro de `wsl.exe -- bash -c`.
+   - Usar scripts `.py` o `.sh` dedicados con `timeout <N>s ... < /dev/null` (por ejemplo, `scripts/mcp_budget_ledger.py` y `scripts/clean_ntfs_zones.py`).
 
-| Tipo de Tarea | Acción | Herramienta Ejecutora |
+### 🧠 Protocolo de Delegación Obligatoria a Modelos Secundarios (`ai-router`)
+
+Se establece como instrucción obligatoria (**"MUST"**) para **TODOS los agentes** delegar tareas mecánicas y de bajo riesgo mediante **`ai-router` → `delegar_ia(prompt, task_type, sensitive)`** según la matriz vigente:
+
+| Tipo de Tarea | Acción | Proveedor / Modelo |
 | :--- | :---: | :--- |
-| **Docstrings, comentarios y anotaciones de tipo** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Boilerplate repetitivo y formateo de estructuras** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Limpieza de Markdown, regex y parseo básico** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Traducciones y resúmenes mecánicos aislados** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Consultas puntuales sin contexto multi-archivo** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Decisiones de arquitectura y diseño de sistemas** | **DO NOT DELEGATE** | Agente Principal (Antigravity) |
+| **Docstrings, comentarios y anotaciones de tipo (sin secretos)** | **MUST DELEGATE** | `groq-cloud` (`openai/gpt-oss-120b`) → fallback `nvidia-nim` (`lightning`) |
+| **Boilerplate repetitivo y formateo de estructuras (sin secretos)** | **MUST DELEGATE** | `groq-cloud` (`openai/gpt-oss-120b` / `gpt-oss-20b`) → fallback `nvidia-nim` (`lightning`) |
+| **Limpieza de Markdown, regex, diffs y resúmenes (sin secretos)** | **MUST DELEGATE** | `groq-cloud` (`openai/gpt-oss-120b`) → fallback `nvidia-nim` (`lightning`) |
+| **Traducciones y copy aislado (sin secretos)** | **MUST DELEGATE** | `groq-cloud` (`openai/gpt-oss-120b`) → fallback `nvidia-nim` (`lightning`) |
+| **Arquitectura aislada, priorización P0–P3 o visión** | **MUST DELEGATE** | `nvidia-nim` (`lightning` / `super_vl`) |
+| **Secretos (`.env`, tokens, llaves SSH, PII) u offline (≤ 1.5 KB)** | **MUST DELEGATE** | `ollama-local` (`qwen3:8b-agent`, `offline_only=True`, fail-closed) |
+| **Decisiones de arquitectura con contexto multi-archivo** | **DO NOT DELEGATE** | Agente Principal (Antigravity) |
 | **Refactorizaciones que tocan múltiples archivos** | **DO NOT DELEGATE** | Agente Principal (Antigravity) |
 | **Operaciones de Git, CI/CD y despliegues** | **DO NOT DELEGATE** | Agente Principal (Antigravity) |
-| **Políticas de AdSense, seguridad y auditorías** | **DO NOT DELEGATE** | Agente Principal (Antigravity) |
+| **Políticas de WordPress.org, seguridad y auditorías** | **DO NOT DELEGATE** | Agente Principal (Antigravity) |
 
 ---
 
@@ -109,3 +119,23 @@ When answering questions, building features, or fixing bugs, agents MUST follow 
     *   **Verify Both WordPress.org APIs:**
         1. **Plugin Information API** (`https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=pressvitals-site-auditor`): Check `version`, `download_link`, and `versions`.
         2. **Core Update-Check API** (`https://api.wordpress.org/plugins/update-check/1.1/`): Check broadcast status and indexing cache state.
+
+---
+
+## MCP Profile Management (Windows + Antigravity IDE Only)
+
+> [!NOTE]
+> This rule applies **only on Windows using Antigravity IDE**. Other operating systems or IDEs use different MCP configuration workflows.
+
+To avoid inflating the system prompt and duplicating processes in memory, manage active MCP servers with `C:\Users\lenin\.gemini\config\mcp_profile.ps1`:
+
+1. **On session start or workspace/stack switch**, run in PowerShell:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "C:\Users\lenin\.gemini\config\mcp_profile.ps1" -Profile auto -Workspace "<ruta_actual_del_workspace>"
+   ```
+   (Use `-Add <name>` or `-Remove <name>` for one-off adjustments, or an explicit `-Profile <name>` when needed.)
+2. **Available profiles:** `core` / `python` (`codebase-memory`, `ai-router`), `wordpress` (`codebase-memory`, `ai-router`, `wordpress`, `chrome-devtools`), `nextjs` (`codebase-memory`, `ai-router`, `chrome-devtools`, `cloudflare`, `cloudflare-docs`), `media` (`codebase-memory`, `ai-router`, `ffmpeg-avtool`, `gemini-genmedia`), `research` (`codebase-memory`, `ai-router`, `notebooklm-mcp`), and `auto`. (For WordPress plugin/UI verification tasks in this repo, use `wordpress` when WordPress/browser tools are needed.)
+3. **Reload only on change:**
+   - If the script reports `OK`, continue normally without reloading.
+   - If the script reports `CHANGED`, notify the user in a single line which servers were enabled/disabled and prompt them to run `Ctrl + Shift + P` → `Developer: Reload Window`.
+4. **Return to lightweight profile:** When closing web, media, or research tasks, switch back to `core` or `python`.

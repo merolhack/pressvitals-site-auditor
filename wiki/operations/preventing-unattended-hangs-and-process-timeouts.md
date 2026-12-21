@@ -75,6 +75,14 @@ Para blindar este repositorio contra cualquier bloqueo desatendido, todo agente,
 * **Regla de Candado Atómico en WP-Cron:**
   * En ejecuciones programadas en segundo plano (`pvsa_run_scheduled_check()`), implementar un candado transitorio (`set_transient( 'pvsa_audit_in_progress', time(), 600 )`) para impedir que peticiones concurrentes solapen auditorías completas del sitio.
 
+### Principio 6: PowerShell 5.1 → WSL (Anti-Quoting)
+* **Regla:** Queda prohibido pasar comillas dobles anidadas o pipes `|` inline dentro de `wsl.exe -- bash -c`.
+* **Solución Canónica:** Invocar scripts `.py` o `.sh` dedicados con `timeout <N>s ... < /dev/null`:
+  ```powershell
+  wsl.exe -- timeout 30s python3 scripts/mcp_budget_ledger.py --summary-md < /dev/null
+  wsl.exe -- timeout 30s python3 scripts/clean_ntfs_zones.py --dry-run < /dev/null
+  ```
+
 ---
 
 ## 3. Matriz de Prevención de Fallos Comunes
