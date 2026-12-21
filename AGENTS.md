@@ -59,7 +59,7 @@ This document defines the schema and operating rules for any LLM agent interacti
    - Punto de entrada único para delegación mecánica o aislada: **`ai-router` → `delegar_ia(prompt, task_type, sensitive)`** (o el MCP directo correspondiente).
    - **Sin secretos** (copy, docs, wiki, resúmenes, diffs, boilerplate): **`groq-cloud`** (`openai/gpt-oss-120b`, o `gpt-oss-20b` para formato simple), fallback único **`nvidia-nim`** (`lightning`).
    - **Arquitectura, priorización P0–P3, contexto largo o visión**: **`nvidia-nim`** (`lightning` / `super_vl`).
-   - **Secretos (`.env`, tokens, llaves SSH, PII) u offline (≤ 1.5 KB)**: **`ollama-local`** (`qwen3:8b-agent`, `offline_only=True`, fail-closed sin fallback cloud).
+   - **Secretos (`.env`, tokens, llaves SSH, PII) u offline (≤ 1.5 KB)**: `ai-router` → `delegar_ia(prompt, task_type="offline", sensitive=True)` (`ollama-local` / `qwen3:8b-agent`, fail-closed). El MCP directo `ollama-local` está `disabled: true` por defecto (`-Add ollama-local` bajo demanda). Endpoint de verificación: `http://127.0.0.1:11434`.
    - **DO NOT** consume primary agent context for low-risk, isolated mechanical tasks; conversely, core architectural decisions, multi-file refactoring, Git/SVN releases, and security/WordPress.org policy audits **MUST NOT** be delegated.
    - See matrix below and [`wiki/ollama-delegation.md`](wiki/ollama-delegation.md).
 
