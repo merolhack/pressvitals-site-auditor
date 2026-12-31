@@ -567,6 +567,7 @@ class Test_PVSA_Engine extends WP_UnitTestCase {
 	}
 
 	public function test_core_update_pass_when_latest() {
+		add_filter( 'pvsa_wp_core_min_secure_versions', '__return_empty_array' );
 		set_site_transient(
 			'update_core',
 			(object) array(
@@ -583,6 +584,7 @@ class Test_PVSA_Engine extends WP_UnitTestCase {
 		);
 
 		$result = $this->engine->check_core_update_available();
+		remove_filter( 'pvsa_wp_core_min_secure_versions', '__return_empty_array' );
 		$this->assertSame( 'pass', $result['status'], $result['detail'] );
 	}
 
