@@ -2,7 +2,7 @@
 Contributors: merolhack
 Tags: audit, performance, security, monitoring, site health
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.6.0
 License: GPLv2 or later
@@ -224,7 +224,7 @@ Switch versions by editing `core` / `phpVersion` in `.wp-env.json` and running
 `wp-env start --update`. Without Docker, run the suite the classic way:
 `composer install`, `bin/install-wp-tests.sh wordpress_test root '' localhost`,
 `composer test`. A GitHub Actions workflow runs PHPUnit across PHP
-7.4 / 8.0 / 8.2 / 8.3.
+7.4 / 8.0 / 8.2 / 8.3 / 8.4 / 8.5.
 
 **Manual multi-version testing — docker-compose:** `docker compose up -d` boots
 three browsable installs at fixed WordPress x PHP combos (WP 6.7/PHP 8.3,

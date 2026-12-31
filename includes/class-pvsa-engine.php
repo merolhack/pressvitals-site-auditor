@@ -3349,6 +3349,7 @@ class PVSA_Engine {
 			$cron_url,
 			array(
 				'timeout'   => 5,
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress filter.
 				'sslverify' => apply_filters( 'https_local_ssl_verify', false ),
 			)
 		);
@@ -3704,6 +3705,7 @@ class PVSA_Engine {
 		$core_setting = defined( 'WP_AUTO_UPDATE_CORE' ) ? WP_AUTO_UPDATE_CORE : 'minor';
 		$core_setting = apply_filters( 'pvsa_wp_auto_update_core', $core_setting );
 
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress filter.
 		if ( false === $core_setting || 'false' === $core_setting || ! apply_filters( 'allow_minor_auto_core_updates', true ) ) {
 			return array(
 				'status' => 'warn',
