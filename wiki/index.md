@@ -56,3 +56,7 @@ This LLM Wiki is structured according to the [Karpathy LLM Wiki Architecture](ht
   - `wp-68` *(compat)*: `http://localhost:8068` (WordPress 6.8.x + PHP 8.2 — bcrypt baseline)
   - `wp-legacy` *(compat)*: `http://localhost:8074` (WordPress 6.0 Minimum Supported + PHP 7.4)
   - `wp-ionos` *(compat)*: `http://localhost:8084` (IONOS WAAS Emulation: Web PHP 8.3 + CLI PHP 8.0)
+
+## Income Automation & Passive-Income Validation
+- [passive-income-validation-prompt.md](passive-income-validation-prompt.md) — Validation prompt (`2026-12-31`)
+- [passive-income-validation-response.md](passive-income-validation-response.md) — Grounded Gemini Notebook validation response (`2026-12-31`)
