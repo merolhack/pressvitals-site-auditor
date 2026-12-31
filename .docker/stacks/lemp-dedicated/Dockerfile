@@ -39,4 +39,5 @@ COPY php.ini /usr/local/etc/php/conf.d/dedicated-lemp.ini
 
 WORKDIR /var/www/html
 EXPOSE 9000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 CMD php-fpm -t >/dev/null 2>&1 || exit 1
 CMD ["php-fpm"]

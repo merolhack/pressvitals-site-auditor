@@ -1,4 +1,4 @@
-FROM php:8.2-fpm-alpine
+FROM php:8.3-fpm-alpine
 
 # Install build dependencies and libraries
 RUN apk add --no-cache \
@@ -39,4 +39,5 @@ COPY php.ini /usr/local/etc/php/conf.d/highperf-shared.ini
 
 WORKDIR /var/www/html
 EXPOSE 9000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 CMD php-fpm -t >/dev/null 2>&1 || exit 1
 CMD ["php-fpm"]

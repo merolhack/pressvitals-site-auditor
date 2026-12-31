@@ -18,7 +18,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: [ '7.4', '8.0', '8.2', '8.3', '8.4' ]
+        # 8.3 security EOL is 2027-12-31; 8.4/8.5 are actively supported; 7.4/8.0/8.2 kept for runtime compat.
+        php: [ '7.4', '8.0', '8.2', '8.3', '8.4', '8.5' ]
         wp: [ '6.3', '6.4', '6.5', '6.6', '6.7', '6.8', '6.9', '7.0', '7.1', 'latest', 'nightly' ]
 
 

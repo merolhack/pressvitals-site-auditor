@@ -1,14 +1,14 @@
-FROM litespeedtech/openlitespeed:1.8.2-lsphp81
+FROM litespeedtech/openlitespeed:1.8.2-lsphp83
 
-# Install required tools and lsphp81 extensions
+# Install required tools and lsphp83 extensions (PHP 8.3 security EOL 2027-12-31)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     unzip \
-    lsphp81-mysql \
-    lsphp81-curl \
-    lsphp81-imagick \
-    lsphp81-intl \
-    lsphp81-opcache \
+    lsphp83-mysql \
+    lsphp83-curl \
+    lsphp83-imagick \
+    lsphp83-intl \
+    lsphp83-opcache \
     mariadb-client \
     && rm -rf /var/lib/apt/lists/*
 
@@ -23,3 +23,4 @@ RUN curl -o /tmp/wordpress.tar.gz -fSL "https://wordpress.org/wordpress-${WORDPR
 
 WORKDIR /var/www/vhosts/localhost/html
 EXPOSE 80 7080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD curl -fsS http://127.0.0.1/ >/dev/null || exit 1

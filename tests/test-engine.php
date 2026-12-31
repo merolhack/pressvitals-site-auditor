@@ -446,6 +446,36 @@ class Test_PVSA_Engine extends WP_UnitTestCase {
 		$this->assertSame( '8.3.36', $versions['8.3'] );
 	}
 
+	/**
+	 * BDD: Given official PHP 4-year EOL lifecycle (8.3 => 2027-12-31, 8.4 => 2028-12-31,
+	 * 8.5 => 2029-12-31), when checking a patched runtime, then it is actively supported.
+	 */
+	public function test_php_eol_horizon_uses_official_four_year_policy() {
+		$captured = array();
+		add_filter(
+			'pvsa_php_eol_dates',
+			static function ( $dates ) use ( &$captured ) {
+				$captured = $dates;
+				return $dates;
+			}
+		);
+		add_filter( 'pvsa_is_cli_or_cron', '__return_false' );
+		add_filter(
+			'pvsa_current_php_version',
+			static function () {
+				return '8.3.36';
+			}
+		);
+
+		$result = $this->engine->check_php_version();
+		$this->assertSame( '2025-12-31', $captured['8.1'] );
+		$this->assertSame( '2026-12-31', $captured['8.2'] );
+		$this->assertSame( '2027-12-31', $captured['8.3'] );
+		$this->assertSame( '2028-12-31', $captured['8.4'] );
+		$this->assertSame( '2029-12-31', $captured['8.5'] );
+		$this->assertSame( 'pass', $result['status'], $result['detail'] );
+	}
+
 	public function test_homepage_indexable_fails_when_blog_not_public() {
 		update_option( 'blog_public', '0' );
 		$result = $this->engine->check_homepage_indexable();

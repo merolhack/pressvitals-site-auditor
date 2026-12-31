@@ -1034,14 +1034,15 @@ class PVSA_Engine {
 		$version     = (string) apply_filters( 'pvsa_current_php_version', PHP_VERSION );
 		$major_minor = implode( '.', array_slice( explode( '.', $version ), 0, 2 ) );
 
-		// Official PHP End-Of-Life dates (YYYY-MM-DD).
+		// Official PHP End-Of-Life dates (YYYY-MM-DD, 4-year policy from PHP 8.1+).
 		$eol_dates = array(
 			'7.4' => '2022-11-28',
 			'8.0' => '2023-11-26',
-			'8.1' => '2024-12-31',
+			'8.1' => '2025-12-31',
 			'8.2' => '2026-12-31',
-			'8.3' => '2026-12-31',
-			'8.4' => '2027-12-31',
+			'8.3' => '2027-12-31',
+			'8.4' => '2028-12-31',
+			'8.5' => '2029-12-31',
 		);
 
 		/**

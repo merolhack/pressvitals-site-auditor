@@ -1,4 +1,4 @@
-FROM php:8.2-apache
+FROM php:8.3-apache
 
 # Install OS dependencies and standard WordPress PHP extensions
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -44,4 +44,5 @@ COPY php.ini /usr/local/etc/php/conf.d/cpanel-emulation.ini
 
 WORKDIR /var/www/html
 EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD curl -fsS http://127.0.0.1/ >/dev/null || exit 1
 CMD ["apache2-foreground"]
