@@ -1,0 +1,101 @@
+{
+  "fetched_at": "2026-12-31T15:01:23.907549+00:00",
+  "source": "https://api.wordpress.org/plugins/info/1.2/",
+  "plugins": {
+    "pressvitals-site-auditor": {
+      "slug": "pressvitals-site-auditor",
+      "name": "PressVitals Site Auditor",
+      "status": "ok",
+      "http_status": 200,
+      "fetched_at": "2026-12-31T15:01:23.907767+00:00",
+      "version": "1.6.0",
+      "active_installs": 0,
+      "downloaded": 1020,
+      "rating": 0.0,
+      "num_ratings": 0,
+      "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+      },
+      "last_updated": "2026-12-16 5:50pm GMT",
+      "tested": "7.1.5",
+      "requires": "6.0"
+    },
+    "pressvitals-pay-with-codi": {
+      "slug": "pressvitals-pay-with-codi",
+      "name": "PressVitals Pay with CoDi",
+      "status": "ok",
+      "http_status": 200,
+      "fetched_at": "2026-12-31T15:01:24.089438+00:00",
+      "version": "1.0.1",
+      "active_installs": 0,
+      "downloaded": 205,
+      "rating": 0.0,
+      "num_ratings": 0,
+      "ratings": {
+        "5": 0,
+        "4": 0,
+        "3": 0,
+        "2": 0,
+        "1": 0
+      },
+      "last_updated": "2026-12-16 5:33pm GMT",
+      "tested": "7.2",
+      "requires": "6.0"
+    }
+  },
+  "deltas": {
+    "pressvitals-site-auditor": {
+      "status": "ok",
+      "active_installs": {
+        "current": 0,
+        "previous": null,
+        "baseline": null,
+        "delta_vs_prev": null,
+        "delta_vs_baseline": null
+      },
+      "downloaded": {
+        "current": 1020,
+        "previous": null,
+        "baseline": null,
+        "delta_vs_prev": null,
+        "delta_vs_baseline": null
+      },
+      "num_ratings": {
+        "current": 0,
+        "previous": null,
+        "baseline": null,
+        "delta_vs_prev": null,
+        "delta_vs_baseline": null
+      }
+    },
+    "pressvitals-pay-with-codi": {
+      "status": "ok",
+      "active_installs": {
+        "current": 0,
+        "previous": null,
+        "baseline": null,
+        "delta_vs_prev": null,
+        "delta_vs_baseline": null
+      },
+      "downloaded": {
+        "current": 205,
+        "previous": null,
+        "baseline": null,
+        "delta_vs_prev": null,
+        "delta_vs_baseline": null
+      },
+      "num_ratings": {
+        "current": 0,
+        "previous": null,
+        "baseline": null,
+        "delta_vs_prev": null,
+        "delta_vs_baseline": null
+      }
+    }
+  },
+  "alerts": []
+}

@@ -1,0 +1,39 @@
+name: WordPress.org Plugin Stats & Baselines
+
+on:
+  schedule:
+    # Daily at 06:30 UTC (00:30 CST CDMX)
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wporg-stats:
+    name: Fetch WP.org Plugin Counts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch WordPress.org Stats & Append Summary
+        run: |
+          python3 scripts/fetch_wporg_stats.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload WP.org Stats Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wporg-stats
+          path: |
+            data/wporg-stats-latest.json
+            data/wporg-stats-history.json
+            data/wporg-stats-report.md
+          retention-days: 90

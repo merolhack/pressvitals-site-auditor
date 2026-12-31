@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "baseline_at": "2026-12-31T15:01:23.907549+00:00",
+  "updated_at": "2026-12-31T15:01:23.907549+00:00",
+  "snapshots": [
+    {
+      "fetched_at": "2026-12-31T15:01:23.907549+00:00",
+      "plugins": {
+        "pressvitals-site-auditor": {
+          "slug": "pressvitals-site-auditor",
+          "status": "ok",
+          "version": "1.6.0",
+          "active_installs": 0,
+          "downloaded": 1020,
+          "rating": 0.0,
+          "num_ratings": 0,
+          "last_updated": "2026-12-16 5:50pm GMT",
+          "tested": "7.1.5",
+          "requires": "6.0"
+        },
+        "pressvitals-pay-with-codi": {
+          "slug": "pressvitals-pay-with-codi",
+          "status": "ok",
+          "version": "1.0.1",
+          "active_installs": 0,
+          "downloaded": 205,
+          "rating": 0.0,
+          "num_ratings": 0,
+          "last_updated": "2026-12-16 5:33pm GMT",
+          "tested": "7.2",
+          "requires": "6.0"
+        }
+      }
+    }
+  ]
+}
