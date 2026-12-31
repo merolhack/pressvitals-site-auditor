@@ -543,7 +543,8 @@ class Test_PVSA_Engine extends WP_UnitTestCase {
 
 	public function test_core_update_available_fails_on_same_branch() {
 		$current = get_bloginfo( 'version' );
-		$parts   = explode( '.', $current );
+		$clean   = (string) preg_replace( '/[-+].*$/', '', $current );
+		$parts   = explode( '.', $clean );
 		$branch  = $parts[0] . '.' . ( isset( $parts[1] ) ? $parts[1] : '0' );
 		$offered = $branch . '.999';
 

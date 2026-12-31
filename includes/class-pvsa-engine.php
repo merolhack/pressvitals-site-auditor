@@ -2205,7 +2205,8 @@ class PVSA_Engine {
 				$offered = (string) $offer->version;
 			}
 
-			$off_branch = '' !== $offered ? implode( '.', array_slice( explode( '.', $offered ), 0, 2 ) ) : '';
+			$offered_clean = (string) preg_replace( '/[-+].*$/', '', $offered );
+			$off_branch    = '' !== $offered_clean ? implode( '.', array_slice( explode( '.', $offered_clean ), 0, 2 ) ) : '';
 
 			if ( '' !== $offered && $cur_branch === $off_branch ) {
 				return array(
