@@ -1,5 +1,13 @@
 # History & Changelog
 
+## 2026-12-31 (Local Only — PHP 8.3 EOL Horizon 2027-12-31, CI & Docker Hardening)
+- **P0 Fix ([`includes/class-pvsa-engine.php`](file:///home/merolhack/fl/pressvitals-site-auditor/includes/class-pvsa-engine.php))**: Updated `$eol_dates` to PHP's official 4-year lifecycle (`8.1 => 2025-12-31`, `8.2 => 2026-12-31`, `8.3 => 2027-12-31`, `8.4 => 2028-12-31`, `8.5 => 2029-12-31`), fixing a 1-year-early false EOL failure on PHP 8.3 as of `2026-12-31`.
+- **P1 CI ([`.github/workflows/code-quality.yml`](file:///home/merolhack/fl/pressvitals-site-auditor/.github/workflows/code-quality.yml), [`.github/workflows/tests.yml`](file:///home/merolhack/fl/pressvitals-site-auditor/.github/workflows/tests.yml))**: Upgraded PHPCS and Plugin Check from EOL PHP `7.4`/`8.1` to PHP `8.3`; added PHP `8.5` to PHPUnit test matrix.
+- **P2 Docker ([`.docker/stacks/*`](file:///home/merolhack/fl/pressvitals-site-auditor/.docker/stacks/), [`.docker/ionos/Dockerfile`](file:///home/merolhack/fl/pressvitals-site-auditor/.docker/ionos/Dockerfile), [`.docker/docker-compose.hosting.yml`](file:///home/merolhack/fl/pressvitals-site-auditor/.docker/docker-compose.hosting.yml))**: Upgraded stack base images from PHP `8.2`/`lsphp81` to PHP `8.3`/`lsphp83`, removed deprecated `~E_STRICT` from all 5 `php.ini` files (PHP 8.4+ safe), and added `HEALTHCHECK` directives to all 7 Dockerfiles.
+- **Tests & Docs ([`tests/test-engine.php`](file:///home/merolhack/fl/pressvitals-site-auditor/tests/test-engine.php), [`readme.txt`](file:///home/merolhack/fl/pressvitals-site-auditor/readme.txt))**: Added `test_php_eol_horizon_uses_official_four_year_policy()` BDD-style test and updated PHP matrix docs.
+- **Cross-Validation**: Nvidia NIM (`nvidia/nemotron-3.5-lightning-30b-a3b` via `ai-router`) validated P0-P3 prioritization and flagged missing `8.5 => 2029-12-31` entry.
+- **Verification**: All 9 PHP files pass `php -l` on PHP 8.3.38 (`docker exec -i dqro-wordpress php -l`). Both Compose files pass `docker compose config -q`. Kept in working tree (no commit, push, release, or SVN publish).
+
 ## 2026-11-19 (Unreleased — WP 6.8–7.2 Security Hardening, Abilities API & Multi-Version Docker Matrix)
 - **Docker & CI Modernization**:
   - Updated [`docker-compose.yml`](file:///home/merolhack/fl/pressvitals-site-auditor/docker-compose.yml) and [`.docker/initdb/01-create-databases.sql`](file:///home/merolhack/fl/pressvitals-site-auditor/.docker/initdb/01-create-databases.sql) to cover `wp-latest` (`7.1.5`), `wp-next` (`wordpress:beta` / 7.2 RC), `wp-71-outdated` (`7.1.4` to validate urgent security alerts), plus `--profile compat` services (`wp-70`, `wp-69`, `wp-68`, `wp-legacy` 6.0, `wp-ionos`).

@@ -1,5 +1,16 @@
 # PressVitals Site Auditor — Change Log & Development Journal
 
+## 2026-12-31: PHP 8.3 EOL Horizon (2027-12-31) Audit, Docker & CI Hardening (2 Iterations, Local Only)
+
+### Summary
+Completed 2 autonomous audit/fix iterations targeting PHP 8.3 security EOL (`2027-12-31`). Fixed a critical 1-year-early EOL table bug in `includes/class-pvsa-engine.php` (`8.3` was `2026-12-31`, now `2027-12-31`; added `8.5 => 2029-12-31`), upgraded CI linters (`code-quality.yml`) from EOL PHP `7.4`/`8.1` to `8.3`, added PHP `8.5` to `tests.yml`, upgraded `.docker/stacks/` base images from PHP `8.2`/`lsphp81` to `8.3`/`lsphp83`, removed deprecated `~E_STRICT` from all 5 `php.ini` files, and added `HEALTHCHECK` to all 7 Dockerfiles. Added `test_php_eol_horizon_uses_official_four_year_policy()` in `tests/test-engine.php`.
+
+### Verification
+- `php -l` on PHP 8.3.38: 9/9 PHP files OK.
+- `docker compose config -q`: exit 0 for both `docker-compose.yml` and `.docker/docker-compose.hosting.yml`.
+- Cross-validation: `ai-router` → Nvidia NIM (`nemotron-3.5-lightning-30b-a3b`).
+- No publish/push/release performed per hard limits.
+
 ## 2026-10-27: CI Code Quality #49 Fix — PHPCS Exclusions & Test Runner Standards
 
 ### Summary
@@ -104,3 +115,8 @@ Generated complete infrastructure configurations covering:
 - **Engine & Abilities Additions:** Added offline/micro-patch security enforcement to `check_core_update_available()`, added `core_auto_updates_enabled` and `imagick_ghostscript_policy` probes, strengthened `xmlrpc_status`, and introduced conditional WP 6.9+ Abilities API support in `includes/class-pvsa-abilities.php`.
 - **Docker & CI Matrix:** Modernized `docker-compose.yml` (`wp-latest` 7.1.5, `wp-next` 7.2 RC, `wp-71-outdated` 7.1.4, plus `--profile compat` for 7.0, 6.9, 6.8, 6.0, ionos) and added WP 6.8/6.9 + `actions/checkout@v5` to GitHub Actions.
 - **Wiki Sync:** Updated `wiki/wordpress-compatibility.md`, `wiki/architecture.md`, `wiki/tools-and-operations.md`, `wiki/index.md`, and `HISTORY.md`.
+
+## 2026-12-31 — Passive-Income Validation (Gemini Notebook, Local Only)
+- Prompt saved: `wiki/passive-income-validation-prompt.md`
+- Actual Notebook response saved: `wiki/passive-income-validation-response.md` (17371 chars, Notebook ID `pressvitals-site-auditor-priva`).
+- Private Notebook only; no purchases, publishing, pushing, or submissions.
