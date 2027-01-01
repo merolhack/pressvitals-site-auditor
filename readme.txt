@@ -4,7 +4,7 @@ Tags: audit, performance, security, monitoring, site health
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -238,6 +238,11 @@ mounted. See `docker-compose.yml` for details.
 
 == Changelog ==
 
+= 1.6.1 =
+* Fix: Aligned PHP EOL dates with the official PHP 4-year lifecycle (`8.3 => 2027-12-31`, `8.4 => 2028-12-31`, `8.5 => 2029-12-31`), resolving false EOL failure reports on PHP 8.3 as of `2026-12-31`.
+* Fix: Strip pre-release suffixes when comparing WordPress core update branches (e.g. nightly/RC).
+* Fix: Resolved WordPress Plugin Check errors and core hook warnings; CI/Docker updated to PHP 8.3+.
+
 = 1.6.0 =
 * Feature: Added dedicated `GET /wp-json/pressvitals/v1/health` token-gated endpoint for uptime monitors (compact JSON payload, `ok`, `verdict`, `fail_on`, `fail_count`, `warn_count`, `failing`, `time`). Returns HTTP 200 when healthy and HTTP 503 when the verdict reaches `fail_on` (`fail` by default, or `warn` via `?fail_on=warn`).
 * Developer: Added `pvsa_report_http_status` filter (`$status`, `$report`, `$request`, `$endpoint`) allowing custom HTTP status mapping for both `/report` and `/health`.
@@ -333,6 +338,9 @@ mounted. See `docker-compose.yml` for details.
   `/report` REST endpoints.
 
 == Upgrade Notice ==
+
+= 1.6.1 =
+Fixes a false PHP 8.3 end-of-life failure report by aligning EOL dates with the official PHP 4-year support schedule (PHP 8.3 EOL is 2027-12-31).
 
 = 1.6.0 =
 Adds the dedicated /health uptime-monitor endpoint (?fail_on=fail|warn) and pvsa_report_http_status filter. Uptime monitors using /report should migrate to /health before 2.0.0.

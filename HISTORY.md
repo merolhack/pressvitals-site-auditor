@@ -1,5 +1,9 @@
 # History & Changelog
 
+## 2027-01-01 (v1.6.1 Release — PHP 8.3 EOL Alignment `2027-12-31`)
+- **Release (`1.6.1`)**: Bumped version in `pressvitals-site-auditor.php` (`Version:` + `PVSA_VERSION`) and `readme.txt` (`Stable tag:`), publishing the already-verified PHP 8.3 EOL fix (`77e2747`: `8.3 => 2027-12-31`, `8.4 => 2028-12-31`, `8.5 => 2029-12-31`), WP core pre-release branch fix (`45cf0bd`), and Plugin Check fixes (`0f974cf`) to WordPress.org SVN.
+- **Verification**: Verified `PVSA_Engine::check_php_version()` under real PHP `8.3.38` (`11/11` cases passed; `8.3.38`/`8.3.36` pass, `8.3.35`/`8.2.35`/older fail) and `php -l` clean.
+
 ## 2026-12-31 (Local Only — PHP 8.3 EOL Horizon 2027-12-31, CI & Docker Hardening)
 - **P0 Fix ([`includes/class-pvsa-engine.php`](file:///home/merolhack/fl/pressvitals-site-auditor/includes/class-pvsa-engine.php))**: Updated `$eol_dates` to PHP's official 4-year lifecycle (`8.1 => 2025-12-31`, `8.2 => 2026-12-31`, `8.3 => 2027-12-31`, `8.4 => 2028-12-31`, `8.5 => 2029-12-31`), fixing a 1-year-early false EOL failure on PHP 8.3 as of `2026-12-31`.
 - **P1 CI ([`.github/workflows/code-quality.yml`](file:///home/merolhack/fl/pressvitals-site-auditor/.github/workflows/code-quality.yml), [`.github/workflows/tests.yml`](file:///home/merolhack/fl/pressvitals-site-auditor/.github/workflows/tests.yml))**: Upgraded PHPCS and Plugin Check from EOL PHP `7.4`/`8.1` to PHP `8.3`; added PHP `8.5` to PHPUnit test matrix.
